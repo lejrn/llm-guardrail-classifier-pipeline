@@ -1,0 +1,40 @@
+# Hugging Face production training config (reference — not executed in CI demo)
+#
+# Typical stack:
+#   transformers + datasets + peft (optional LoRA) + accelerate + clearml/wandb
+
+model_name: distilbert-base-uncased
+task: sequence_classification
+num_labels: 2
+
+training:
+  learning_rate: 2.0e-5
+  per_device_train_batch_size: 16
+  num_train_epochs: 3
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  evaluation_strategy: epoch
+  save_strategy: epoch
+  load_best_model_at_end: true
+  metric_for_best_model: recall
+  seed: 42
+
+peft:
+  enabled: true
+  lora_r: 8
+  lora_alpha: 16
+  target_modules: [q_lin, v_lin]
+
+data:
+  text_field: violating_prompt
+  label_field: is_violating
+  max_length: 256
+  train_val_split: 0.9
+
+registry:
+  hub_model_id: your-org/guardrail-prompt-classifier
+  mlflow_experiment: llm-safety-guardrails
+
+serving:
+  export_onnx: true
+  triton_model_name: guardrail_classifier
