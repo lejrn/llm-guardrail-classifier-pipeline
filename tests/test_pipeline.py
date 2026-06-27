@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def artifacts(tmp_path_factory):
     out = tmp_path_factory.mktemp("artifacts")
     subprocess.check_call(
-        [sys.executable, str(ROOT / "scripts" / "run_pipeline.py"), "--out", str(out)],
+        [sys.executable, "-m", "pipeline.cli", "--out", str(out)],
         cwd=ROOT,
     )
     return out

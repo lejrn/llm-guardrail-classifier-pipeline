@@ -1,0 +1,34 @@
+[project]
+name = "llm-guardrail-classifier-pipeline"
+version = "0.1.0"
+description = "End-to-end safety classifier workflow demo: annotation ingest, data QA, training, evaluation, and a small inference API."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic>=2.0",
+    "pandas>=2.0",
+    "scikit-learn>=1.3",
+    "joblib>=1.3",
+    "fastapi>=0.100",
+    "uvicorn>=0.23",
+    "httpx>=0.25",
+]
+
+[project.scripts]
+run-pipeline = "pipeline.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=7.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

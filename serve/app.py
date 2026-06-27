@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
 from pipeline.schemas import ClassifierRequest, ClassifierResponse
 from pipeline.train import load_classifier

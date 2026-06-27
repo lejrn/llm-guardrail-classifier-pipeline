@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: pytest
-      - run: python scripts/run_pipeline.py
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv run run-pipeline

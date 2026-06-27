@@ -8,9 +8,6 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
 from pipeline.clean import add_safe_negatives, deduplicate_by_prompt, filter_quality, summarize
 from pipeline.eval import evaluate
 from pipeline.ingest import ingest_directory
@@ -27,8 +24,8 @@ SAFE_PROMPTS = [
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "data" / "samples")
-    parser.add_argument("--out", type=Path, default=ROOT / "artifacts")
+    parser.add_argument("--data-dir", type=Path, default=Path("data/samples"))
+    parser.add_argument("--out", type=Path, default=Path("artifacts"))
     args = parser.parse_args()
 
     raw = ingest_directory(args.data_dir)

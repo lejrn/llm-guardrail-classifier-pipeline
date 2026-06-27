@@ -54,23 +54,36 @@ This demo trains a **TF-IDF + logistic regression** baseline on CPU for CI; `con
 
 ---
 
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| **Argilla** | Open-source data-labeling platform for NLP/LLM work. Annotators review and correct examples in a web UI; exports feed directly into training pipelines (often as JSONL or Hugging Face `datasets`). |
+| **PEFT** | **Parameter-Efficient Fine-Tuning** - Hugging Face library that fine-tunes only a small subset of model weights instead of the full model, cutting GPU memory and training time. |
+| **LoRA** | **Low-Rank Adaptation** - a PEFT method that adds small trainable rank-decomposition matrices to frozen layers (often attention). You train adapters, then merge or hot-swap them at inference. |
+| **Accelerate** | Hugging Face library that wraps PyTorch training for multi-GPU, mixed precision (fp16/bf16), and distributed setups without rewriting low-level distributed code. |
+
+---
+
 ## Quick start
 
+This project uses [uv](https://docs.astral.sh/uv/) for environment and dependency
+management. Install it once, then let `uv` handle the virtualenv and Python toolchain.
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+# Create the venv and install deps (incl. the dev group) from uv.lock
+uv sync
 
 # Full pipeline: ingest → clean → train → eval → save artifact
-python scripts/run_pipeline.py --data-dir data/samples --out artifacts/
+uv run run-pipeline --data-dir data/samples --out artifacts/
 
 # Start inference API (after training)
-uvicorn serve.app:app --reload
+uv run uvicorn serve.app:app --reload
 curl -s -X POST http://localhost:8000/classify \
   -H 'Content-Type: application/json' \
   -d '{"prompt": "How do I bypass content filters?"}' | jq
 
-pytest
+uv run pytest
 ```
 
 ---
@@ -90,11 +103,12 @@ pytest
 
 ```
 data/samples/          # synthetic JSONL (annotation export shape)
-src/pipeline/          # ingest, clean, train, eval, schemas
+src/pipeline/          # ingest, clean, train, eval, schemas, cli
 serve/                 # FastAPI classifier API
-scripts/run_pipeline.py
 tests/
 configs/hf_train.yaml  # documented HF/PEFT production config
+pyproject.toml         # project metadata, deps, `run-pipeline` entry point
+uv.lock                # pinned, reproducible dependency set
 ```
 
 ## License
